@@ -1,30 +1,72 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>AM Twin Tech</title>
     <style>
 
-        @keyframes fadeIn {
-    from { opacity: 0; }
-    to   { opacity: 1; }
-}
-
 #home img {
-    animation: fadeIn 2s ease-in both;
+    transition: scale 0.3s ease;
 }
 
-#home h1,
-#home a {
-    animation: fadeIn 2s ease-in 1s both;
+#home img:hover {
+    scale: 1.04;
 }
 
-        html {
-            scroll-behavior: smooth;
+
+/* ===== BACKGROUND EFFECT ===== */
+body::before {
+    content: "";
+    position: fixed;
+    inset: -20%;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 20% 80%, rgba(3, 255, 150, 0.25), transparent 30%),
+        radial-gradient(circle at 80% 70%, rgba(254, 44, 85, 0.22), transparent 30%),
+        radial-gradient(circle at 80% 20%, rgba(3, 255, 150, 0.15), transparent 25%);
+    animation: drift 12s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+    from { transform: translate(-5%, -3%) scale(1); }
+    to   { transform: translate(5%, 3%) scale(1.1); }
+}
+
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
         }
 
+        @keyframes slideIn {
+            0%   { transform: translateX(-60px); animation-timing-function: ease-in; }
+            36%  { transform: translateX(0);     animation-timing-function: ease-out; }
+            55%  { transform: translateX(-15px); animation-timing-function: ease-in; }
+            73%  { transform: translateX(0);     animation-timing-function: ease-out; }
+            82%  { transform: translateX(-4px);  animation-timing-function: ease-in; }
+            91%  { transform: translateX(0);     animation-timing-function: ease-out; }
+            95%  { transform: translateX(-1px);  animation-timing-function: ease-in; }
+            100% { transform: translateX(0); }
+        }
+
+        #home img {
+            animation: fadeIn 1s ease-in both,
+                       slideIn 0.8s both;
+        }
+
+        #home h1,
+        #contact h2,
+        #contact .btn,
+        .lang-btn {
+            animation: fadeIn 0.8s ease-in 0.8s both;
+        }
+
+        html { scroll-behavior: smooth; }
+
         body {
+            overflow-x: hidden;
             margin: 0;
             background-color: #000;
             color: #fff;
@@ -33,7 +75,7 @@
         }
 
         section {
-            min-height: 80vh;
+            min-height: 5vh;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -47,30 +89,93 @@
             height: auto;
         }
 
-        a {
-            color: #e89b16;
-        }
+        #contact { margin-top: 100px; }
+/* ===== CONTACT (TikTok) BUTTON ===== */
+.btn {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 12px 24px;
+    background-color: #000;
+    color: #fff;
+    border: 2px solid #03ff96;
+    border-radius: 8px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn:hover {
+    background-color: #fe2c55;
+    color: #000;
+        border: 2px solid #03ff9600;
+
+}
+/* ===== LANGUAGE BUTTON ===== */
+.lang-btn {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    z-index: 10;
+    padding: 8px 16px;
+    background-color: #000;
+    color: #fff;
+    border: 2px solid #fff;
+    border-radius: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.lang-btn:hover {
+    background-color: #fff;
+    color: #000;
+}
+
     </style>
+    
 </head>
 <body>
-    <section id="home">
-        <img src="logo.jpeg" alt="AM Twin Tech, Services and Solutions" width="500">
-        <h1>Welcome to AM Twin Tech</h1>
-        <a href="#services">See our services ↓</a>
-    </section>
+    <button type="button" class="lang-btn" id="langBtn">العربية</button>
 
-    <section id="services">
-        <h2>Services &amp; Solutions</h2>
-        <p>Printing, Sites....etc</p>
-        <a href="#contact">Contact us ↓</a>
+    <section id="home">
+        <img src="logo.png" alt="AM Twin Tech, Services and Solutions" width="500">
+        <h1 data-en="Welcome to AM Twin Tech" data-ar="مرحبًا بكم في AM Twin Tech">Welcome to AM Twin Tech</h1>
     </section>
 
     <section id="contact">
-        <h2>Contact</h2>
-        <p>Example:  Tiktok  (Cyber am twin tech)  </p>
-        <a href="#home">Back to top ↑</a>
+        <h2 data-en="Contact" data-ar="اتصل بنا">Contact</h2>
+        <a class="btn" href="https://www.tiktok.com/@am.twintech?lang=en" target="_blank" rel="noopener noreferrer">
+            TikTok (Cyber am twin tech)
+        </a>
     </section>
-    <div style="height: 3000px;"></div>
-    <p style="font-size: 60px;">.</p>
+
+    <script>
+    const langBtn = document.getElementById("langBtn");
+    let lang = "en";
+
+    langBtn.addEventListener("click", () => {
+        lang = lang === "en" ? "ar" : "en";
+
+        document.querySelectorAll("[data-en]").forEach(el => {
+            el.textContent = el.dataset[lang];
+        });
+
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+        langBtn.textContent = lang === "en" ? "العربية" : "English";
+
+        // drop from above and fade in
+        document.querySelectorAll("h1, h2, .btn, .lang-btn").forEach(el => {
+            el.animate(
+                [
+                    { opacity: 0, transform: "translateY(-20px)" },
+                    { opacity: 1, transform: "translateY(0)" }
+                ],
+                { duration: 300, easing: "ease-out" }
+            );
+        });
+    });
+</script>
 </body>
 </html>
